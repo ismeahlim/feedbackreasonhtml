@@ -3,42 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Feedback Analytics & Report Viewer</title>
+  <title>Feedback Analytics &amp; Report Viewer</title>
   <link rel="stylesheet" href="index.css" />
-  <style>
-    body { max-width: 1280px; }
-    .header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
-    .status-tag { font-size: 0.5em; font-weight: 500; color: #555555; }
-    .btn-lock { font-size: 0.45em; padding: 5px 10px; }
-    .filter-bar { background-color: #fcf7f7; border: 1px solid #e8d5d5; border-left: 3px solid #C8102E; border-radius: 3px; padding: 14px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .filter-group { display: flex; flex-direction: column; gap: 4px; }
-    .filter-group label { font-size: 0.85em; font-weight: 600; color: #8a0b20; }
-    input, select, button { padding: 6px 10px; border: 1px solid #e8d5d5; border-radius: 3px; font-family: inherit; font-size: 0.9em; background-color: #ffffff; color: #1a1a1a; }
-    button { cursor: pointer; font-weight: 600; color: #8a0b20; background-color: #f9f0f0; }
-    button:hover:not(:disabled) { background-color: #fdecea; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-reset { align-self: end; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .stat-card { background-color: #fcf7f7; border: 1px solid #e8d5d5; border-left: 3px solid #C8102E; padding: 10px 14px; border-radius: 3px; }
-    .stat-card .label { font-size: 0.85em; color: #555555; font-weight: 600; }
-    .stat-card .value { font-size: 1.5em; font-weight: 700; color: #C8102E; margin-top: 2px; }
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid #e0e0e0; padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn.active { background-color: #C8102E; color: #ffffff; border-color: #C8102E; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .table-wrap { overflow-x: auto; }
-    td blockquote { margin: 0; white-space: pre-wrap; max-width: 480px; }
-    .eval-text { max-width: 340px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-weight: 700; font-size: 0.85em; color: #ffffff; }
-    .score-high { background-color: #2e7d32; }
-    .score-mid { background-color: #c67c00; }
-    .score-low { background-color: #C8102E; }
-    .score-na { background-color: #666666; }
-    .bar-bg { background-color: #f9f0f0; border: 1px solid #e8d5d5; height: 10px; border-radius: 3px; width: 130px; overflow: hidden; display: inline-block; vertical-align: middle; }
-    .bar-fill { background-color: #C8102E; height: 100%; }
-    .pagination { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background-color: #fcf7f7; border: 1px solid #e8d5d5; border-radius: 3px; margin-bottom: 24px; }
-  </style>
 </head>
 <body>
 
@@ -111,22 +77,9 @@
 
   <div id="tab-records" class="panel active">
     <h2>Filtered Feedback Logs</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>ID / Chat</th>
-            <th>Timestamp</th>
-            <th>Subject</th>
-            <th>Author</th>
-            <th>Score</th>
-            <th>Message</th>
-            <th>Evaluation</th>
-          </tr>
-        </thead>
-        <tbody id="recordsBody"></tbody>
-      </table>
-    </div>
+    <!-- Replaced <table> with Card Container -->
+    <div id="recordsBody" class="feedback-list"></div>
+
     <div class="pagination">
       <span id="pageInfo">Page 1</span>
       <div>

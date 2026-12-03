@@ -9,7 +9,7 @@ body {
 	word-wrap: break-word;
 	color: #1a1a1a;
 	background-color: #ffffff;
-	max-width: 960px;
+	max-width: 1280px;
 	margin: 0 auto;
 	padding: 24px 32px;
 }
@@ -52,36 +52,13 @@ h3 {
 	margin-bottom: 12px;
 }
 
-h4 {
-	font-size: 1em;
-	margin-top: 20px;
-	margin-bottom: 12px;
-}
+h4 { font-size: 1em; margin-top: 20px; margin-bottom: 12px; }
+h5 { font-size: 0.875em; margin-top: 20px; margin-bottom: 12px; }
+h6 { font-size: 0.85em; margin-top: 20px; margin-bottom: 12px; }
 
-h5 {
-	font-size: 0.875em;
-	margin-top: 20px;
-	margin-bottom: 12px;
-}
-
-h6 {
-	font-size: 0.85em;
-	margin-top: 20px;
-	margin-bottom: 12px;
-}
-
-p {
-	margin-bottom: 16px;
-}
-
-li p {
-	margin-bottom: 0.7em;
-}
-
-ul,
-ol {
-	margin-bottom: 0.7em;
-}
+p { margin-bottom: 16px; }
+li p { margin-bottom: 0.7em; }
+ul, ol { margin-bottom: 0.7em; }
 
 ul ul:first-child,
 ul ol:first-child,
@@ -90,11 +67,7 @@ ol ol:first-child {
 	margin-bottom: 0;
 }
 
-/* Prevent `sub` and `sup` elements from affecting line height */
-sub,
-sup {
-	line-height: 0;
-}
+sub, sup { line-height: 0; }
 
 img, video {
 	max-width: 100%;
@@ -102,9 +75,7 @@ img, video {
 }
 
 /* Bold / strong */
-strong {
-	color: #C8102E;
-}
+strong { color: #C8102E; }
 
 /* Links */
 a {
@@ -112,9 +83,7 @@ a {
 	text-decoration: none;
 }
 
-a:hover {
-	text-decoration: underline;
-}
+a:hover { text-decoration: underline; }
 
 a:focus,
 input:focus,
@@ -131,7 +100,7 @@ hr {
 	margin: 24px 0;
 }
 
-/* Blockquotes (notes) */
+/* Blockquotes (notes & messages) */
 blockquote {
 	border-left: 3px solid #C8102E;
 	background-color: #fdecea;
@@ -142,25 +111,287 @@ blockquote {
 	font-size: 0.9em;
 }
 
-blockquote p {
-	margin: 0;
+blockquote p { margin: 0; }
+
+/* ==========================================================================
+   REPORT VIEWER UI CONTROLS & LAYOUT
+   ========================================================================== */
+
+.header-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
 }
 
-/* Tables */
-table:not(.frontmatter) {
+.header-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.status-tag {
+	font-size: 0.5em;
+	font-weight: 500;
+	color: #555555;
+}
+
+.btn-lock {
+	font-size: 0.45em;
+	padding: 5px 10px;
+}
+
+.filter-bar {
+	background-color: #fcf7f7;
+	border: 1px solid #e8d5d5;
+	border-left: 3px solid #C8102E;
+	border-radius: 3px;
+	padding: 14px 16px;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.filter-group {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.filter-group label {
+	font-size: 0.85em;
+	font-weight: 600;
+	color: #8a0b20;
+}
+
+input, select, button {
+	padding: 6px 10px;
+	border: 1px solid #e8d5d5;
+	border-radius: 3px;
+	font-family: inherit;
+	font-size: 0.9em;
+	background-color: #ffffff;
+	color: #1a1a1a;
+}
+
+button {
+	cursor: pointer;
+	font-weight: 600;
+	color: #8a0b20;
+	background-color: #f9f0f0;
+}
+
+button:hover:not(:disabled) {
+	background-color: #fdecea;
+}
+
+button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.btn-reset {
+	align-self: end;
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.stat-card {
+	background-color: #fcf7f7;
+	border: 1px solid #e8d5d5;
+	border-left: 3px solid #C8102E;
+	padding: 10px 14px;
+	border-radius: 3px;
+}
+
+.stat-card .label {
+	font-size: 0.85em;
+	color: #555555;
+	font-weight: 600;
+}
+
+.stat-card .value {
+	font-size: 1.5em;
+	font-weight: 700;
+	color: #C8102E;
+	margin-top: 2px;
+}
+
+.tabs {
+	display: flex;
+	gap: 8px;
+	border-bottom: 1px solid #e0e0e0;
+	padding-bottom: 10px;
+	margin-bottom: 16px;
+	flex-wrap: wrap;
+}
+
+.tab-btn.active {
+	background-color: #C8102E;
+	color: #ffffff;
+	border-color: #C8102E;
+}
+
+.panel {
+	display: none;
+}
+
+.panel.active {
 	display: block;
-	width: 100%;
+}
+
+.pagination {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px 14px;
+	background-color: #fcf7f7;
+	border: 1px solid #e8d5d5;
+	border-radius: 3px;
+	margin-bottom: 24px;
+}
+
+/* Score Badges & Visual Rating Bars */
+.badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2px 8px;
+	border-radius: 3px;
+	font-weight: 700;
+	font-size: 0.85em;
+	color: #ffffff;
+}
+
+.score-high { background-color: #2e7d32; }
+.score-mid  { background-color: #c67c00; }
+.score-low  { background-color: #C8102E; }
+.score-na   { background-color: #666666; }
+
+.bar-bg {
+	background-color: #f9f0f0;
+	border: 1px solid #e8d5d5;
+	height: 10px;
+	border-radius: 3px;
+	width: 130px;
+	overflow: hidden;
+	display: inline-block;
+	vertical-align: middle;
+}
+
+.bar-fill {
+	background-color: #C8102E;
+	height: 100%;
+}
+
+/* ==========================================================================
+   3-ROW FEEDBACK CARDS (DESKTOP & MOBILE)
+   ========================================================================== */
+
+.feedback-list {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin-bottom: 16px;
+}
+
+.feedback-card {
+	background: #ffffff;
+	border: 1px solid #e8d5d5;
+	border-left: 4px solid #C8102E;
+	border-radius: 6px;
+	padding: 14px 16px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* Row 1: Metadata + Score Badge */
+.card-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	padding-bottom: 10px;
+}
+
+.card-meta-group {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 12px 16px;
+	flex: 1;
+	min-width: 0;
+}
+
+.meta-item {
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+.meta-value {
+	font-size: 0.95em;
+	line-height: 1.4;
+	color: #1a1a1a;
+}
+
+/* Square Score Badge on top right */
+.card-score .badge {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	font-size: 0.95em;
+}
+
+/* Uppercase Red Label for ID/Chat, Timestamp, Subject, Author, Message, Evaluation */
+.card-label {
+	display: block;
+	font-size: 0.75em;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	color: #C8102E;
+	margin-bottom: 4px;
+}
+
+/* Row 2 & Row 3: Full-Width Message & Evaluation */
+.card-section {
+	padding-top: 10px;
+	border-top: 1px solid #f0e4e4;
+}
+
+.card-section + .card-section {
+	margin-top: 10px;
+}
+
+.card-section blockquote {
+	margin: 0;
+	white-space: pre-wrap;
+}
+
+.card-eval-text {
+	font-size: 0.95em;
+	line-height: 1.5;
+	color: #1a1a1a;
+}
+
+/* ==========================================================================
+   SUMMARY TABLES (BY NAME, BY MONTH, SUBJECT TREND)
+   ========================================================================== */
+
+.table-wrap {
 	overflow-x: auto;
-	-webkit-overflow-scrolling: touch;
+}
+
+table:not(.frontmatter) {
+	width: 100%;
 	border-collapse: collapse;
 	margin: 12px 0 20px 0;
 	font-size: 0.9em;
-}
-
-table:not(.frontmatter) thead,
-table:not(.frontmatter) tbody,
-table:not(.frontmatter) tr {
-	width: 100%;
 }
 
 table:not(.frontmatter) thead tr {
@@ -173,7 +404,6 @@ table:not(.frontmatter) thead th {
 	text-align: left;
 	font-weight: 600;
 	border-bottom: none;
-	white-space: nowrap;
 }
 
 table:not(.frontmatter) tbody tr:nth-child(even) {
@@ -191,23 +421,26 @@ table:not(.frontmatter) tbody td {
 	vertical-align: top;
 }
 
-/* Mobile Adjustments */
-@media (max-width: 600px) {
+/* Mobile Responsive Adjustments */
+@media (max-width: 768px) {
 	body {
-		padding: 16px;
+		padding: 12px;
 	}
 
-	table:not(.frontmatter) {
-		font-size: 0.85em;
+	.feedback-card {
+		padding: 12px;
 	}
 
-	table:not(.frontmatter) thead th,
-	table:not(.frontmatter) tbody td {
-		padding: 6px 8px;
+	.card-meta-group {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px 12px;
 	}
 }
 
-/* Inline code (single backtick ` ) */
+/* ==========================================================================
+   CODE BLOCKS & VS CODE MARKDOWN PREVIEW STYLES
+   ========================================================================== */
+
 :not(pre) > code,
 code:not(pre code) {
 	font-family: var(--vscode-editor-font-family, "SF Mono", Monaco, Menlo, Consolas, "Ubuntu Mono", "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace);
@@ -219,16 +452,13 @@ code:not(pre code) {
 	font-size: 0.88em;
 }
 
-/* Code blocks (triple backticks ``` ) */
 code {
 	font-family: var(--vscode-editor-font-family, "SF Mono", Monaco, Menlo, Consolas, "Ubuntu Mono", "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace);
 	font-size: 1em;
 	line-height: 1.357em;
 }
 
-body.wordWrap pre {
-	white-space: pre-wrap;
-}
+body.wordWrap pre { white-space: pre-wrap; }
 
 pre:not(.hljs),
 pre.hljs code > div {
@@ -254,306 +484,6 @@ pre {
 	border-left: 3px solid #C8102E;
 }
 
-/* ==========================================================================
-   VS CODE INTERNAL FEATURES (DIFFS, COPY BUTTON, FRONTMATTER, CSP)
-   ========================================================================== */
-
-#code-csp-warning {
-	position: fixed;
-	top: 0;
-	right: 0;
-	color: white;
-	margin: 16px;
-	text-align: center;
-	font-size: 12px;
-	font-family: sans-serif;
-	background-color: #444444;
-	cursor: pointer;
-	padding: 6px;
-	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
-}
-
-#code-csp-warning:hover {
-	text-decoration: none;
-	background-color: #007acc;
-	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
-}
-
-body.scrollBeyondLastLine {
-	margin-bottom: calc(100vh - 22px);
-}
-
-body.showEditorSelection .code-line {
-	position: relative;
-}
-
-.code-line-diff {
-	border-radius: 2px;
-	box-shadow: -4px 0 0 transparent;
-}
-
-.code-line-diff-added {
-	background-color: var(--vscode-diffEditor-insertedTextBackground);
-	box-shadow: -4px 0 0 var(--vscode-diffEditorGutter-insertedLineBackground);
-}
-
-.code-line-diff-deleted {
-	background-color: var(--vscode-diffEditor-removedTextBackground);
-	box-shadow: -4px 0 0 var(--vscode-diffEditorGutter-removedLineBackground);
-}
-
-.vscode-high-contrast .code-line-diff-added {
-	outline: 1px solid var(--vscode-diffEditor-insertedTextBorder);
-}
-
-.vscode-high-contrast .code-line-diff-deleted {
-	outline: 1px solid var(--vscode-diffEditor-removedTextBorder);
-}
-
-::highlight(diff-inner-added) {
-	background-color: var(--vscode-diffEditor-insertedTextBackground);
-}
-
-::highlight(diff-inner-deleted) {
-	background-color: var(--vscode-diffEditor-removedTextBackground);
-}
-
-/* Hide the empty marker spans so they don't affect layout */
-[data-diff-start],
-[data-diff-end] {
-	display: contents;
-}
-
-/* Change indicator — shown where lines were deleted or modified */
-.diff-change-indicator {
-	position: relative;
-	height: 4px;
-	overflow: visible;
-	z-index: 1;
-}
-
-.diff-change-indicator::before {
-	content: "";
-	position: absolute;
-	top: -4px;
-	left: -12px;
-	right: 0;
-	height: 12px;
-	background-color: var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));
-	clip-path: polygon(
-		0px 0px,
-		4px 4px,
-		100% 4px,
-		100% 8px,
-		4px 8px,
-		0px 12px
-	);
-	pointer-events: none;
-}
-
-.diff-change-indicator-arrow {
-	display: block;
-	position: absolute;
-	top: -4px;
-	left: -12px;
-	width: 12px;
-	height: 12px;
-	cursor: pointer;
-	z-index: 2;
-}
-
-.diff-change-indicator-arrow:hover > .diff-change-indicator-tooltip,
-.diff-change-indicator-arrow > .diff-change-indicator-tooltip:hover {
-	display: block;
-}
-
-.diff-change-indicator-arrow > .diff-change-indicator-tooltip {
-	left: 8px;
-	top: 100%;
-	right: auto;
-	width: max-content;
-	max-width: 80vw;
-}
-
-.code-line-diff-modified.code-line-diff-added {
-	box-shadow: none;
-}
-
-.diff-change-indicator-modification {
-	height: 2px;
-	background: repeating-linear-gradient(
-		90deg,
-		var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground)) 0px,
-		var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground)) 4px,
-		transparent 4px,
-		transparent 8px
-	);
-}
-
-.diff-change-indicator-modification .diff-change-indicator-arrow {
-	background: inherit;
-}
-
-.diff-modification-gutter {
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: -12px;
-	width: 4px;
-	z-index: 5;
-	background-color: var(--vscode-editorGutter-modifiedBackground, #1b81a8);
-	cursor: pointer;
-}
-
-.diff-modification-gutter:hover > .diff-change-indicator-tooltip,
-.diff-modification-gutter > .diff-change-indicator-tooltip:hover {
-	display: block;
-}
-
-.diff-modification-gutter > .diff-change-indicator-tooltip {
-	left: 4px;
-	top: 0;
-	right: auto;
-	width: max-content;
-	max-width: 80vw;
-}
-
-.diff-change-indicator-tooltip {
-	display: none;
-	position: absolute;
-	top: 100%;
-	left: 0;
-	right: 0;
-	z-index: 10;
-	background-color: var(--vscode-editor-background);
-	border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, rgba(127, 127, 127, 0.35)));
-	border-radius: 3px;
-	max-height: min(400px, 80vh);
-	overflow-y: auto;
-	overflow-x: hidden;
-	overscroll-behavior: contain;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-.diff-change-indicator-tooltip pre {
-	margin: 0;
-	font-size: 0.9em;
-	background: transparent !important;
-	border: 0 !important;
-	white-space: pre-wrap;
-	word-break: break-word;
-	color: var(--vscode-editor-foreground);
-}
-
-.diff-tooltip-deleted {
-	background-color: var(--vscode-diffEditor-removedTextBackground);
-	border-left: 4px solid var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));
-	padding: 2px 6px;
-}
-
-.diff-tooltip-added {
-	background-color: var(--vscode-diffEditor-insertedTextBackground);
-	border-left: 4px solid var(--vscode-diffEditorGutter-insertedLineBackground, var(--vscode-diffEditor-insertedTextBackground));
-	padding: 2px 6px;
-}
-
-.diff-tooltip-inner-deleted,
-.diff-tooltip-inner-added {
-	box-decoration-break: clone;
-}
-
-.diff-tooltip-inner-deleted {
-	background-color: var(--vscode-diffEditor-removedTextBackground);
-	text-decoration: line-through;
-	text-decoration-color: var(--vscode-editor-foreground);
-}
-
-.diff-tooltip-inner-added {
-	background-color: var(--vscode-diffEditor-insertedTextBackground);
-}
-
-body.showEditorSelection :not(tr,ul,ol).code-active-line:before,
-body.showEditorSelection :not(tr,ul,ol).code-line:hover:before {
-	content: "";
-	display: block;
-	position: absolute;
-	top: 0;
-	left: -12px;
-	height: 100%;
-}
-
-.vscode-high-contrast.showEditorSelection :not(tr,ul,ol).code-line .code-line:hover:before {
-	border-left: none;
-}
-
-body.showEditorSelection li.code-active-line:before,
-body.showEditorSelection li.code-line:hover:before {
-	left: -30px;
-}
-
-.vscode-light.showEditorSelection .code-active-line:before {
-	border-left: 3px solid rgba(0, 0, 0, 0.15);
-}
-
-.vscode-light.showEditorSelection .code-line:hover:before {
-	border-left: 3px solid rgba(0, 0, 0, 0.40);
-}
-
-.vscode-dark.showEditorSelection .code-active-line:before {
-	border-left: 3px solid rgba(255, 255, 255, 0.4);
-}
-
-.vscode-dark.showEditorSelection .code-line:hover:before {
-	border-left: 3px solid rgba(255, 255, 255, 0.60);
-}
-
-.vscode-high-contrast.showEditorSelection .code-active-line:before {
-	border-left: 3px solid rgba(255, 160, 0, 0.7);
-}
-
-.vscode-high-contrast.showEditorSelection .code-line:hover:before {
-	border-left: 3px solid rgba(255, 160, 0, 1);
-}
-
-/* Code block copy button */
-.code-block-copy-button {
-	position: absolute;
-	top: 8px;
-	right: 8px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 28px;
-	height: 28px;
-	padding: 0;
-	border: 1px solid #e8d5d5;
-	border-radius: 4px;
-	background-color: #ffffff;
-	color: #C8102E;
-	cursor: pointer;
-	opacity: 0;
-	transition: opacity 0.15s ease;
-}
-
-pre:hover > .code-block-copy-button,
-.code-block-copy-button:focus {
-	opacity: 1;
-}
-
-.code-block-copy-button:hover {
-	background-color: #f9f0f0;
-}
-
-.code-block-copy-button:active {
-	background-color: #fdecea;
-}
-
-.code-block-copy-button.copied {
-	color: #2e7d32;
-	opacity: 1;
-}
-
-/* Frontmatter rendering */
 table.frontmatter {
 	margin-bottom: 16px;
 	border-collapse: collapse;
@@ -571,30 +501,3 @@ table.frontmatter th {
 	font-weight: 600;
 	white-space: nowrap;
 }
-
-table.frontmatter td > ul {
-	margin: 0;
-	padding-left: 1.2em;
-}
-
-pre.frontmatter {
-	margin-bottom: 16px;
-}
-
-.frontmatter-error {
-	margin-bottom: 16px;
-	padding: 8px 13px;
-	border-left: 4px solid var(--vscode-editorError-foreground, #f48771);
-	background: var(--vscode-inputValidation-errorBackground, rgba(244, 135, 113, 0.1));
-	color: var(--vscode-editorError-foreground, #f48771);
-}
-
-.frontmatter-error pre {
-	margin: 6px 0 0;
-	white-space: pre-wrap;
-	color: inherit;
-	background: transparent !important;
-	border: none !important;
-	padding: 0;
-}
-

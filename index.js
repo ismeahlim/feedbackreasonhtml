@@ -1,7 +1,9 @@
 let RAW_DATA = [];
 let filteredData = [];
 let currentPage = 1;
+let isUnlocked = false;
 const PAGE_SIZE = 50;
+const STORAGE_KEY = "FEEDBACK_SECRET_KEY";
 
 function base64ToBytes(b64) {
   const bin = atob(b64);
@@ -37,24 +39,39 @@ async function decryptPayload(payload, password) {
   return JSON.parse(new TextDecoder().decode(decryptedBuffer));
 }
 
-async function init() {
-  const statusEl = document.getElementById("dataStatus");
+function lockReport(statusText = "Locked (Click 'Lock / Unlock' to open)") {
+  isUnlocked = false;
+  RAW_DATA = [];
+  filteredData = [];
+  document.getElementById("recordsBody").innerHTML = "";
+  document.getElementById("byNameBody").innerHTML = "";
+  document.getElementById("byMonthBody").innerHTML = "";
+  document.getElementById("trendBody").innerHTML = "";
+  document.getElementById("statCount").textContent = "0";
+  document.getElementById("statAvg").textContent = "-";
+  document.getElementById("statSubjects").textContent = "0";
+  document.getElementById("statAuthors").textContent = "0";
+  document.getElementById("pageInfo").textContent = "Page 1";
+  document.getElementById("dataStatus").textContent = statusText;
+}
 
-  document.getElementById("btnLock").addEventListener("click", () => {
-    sessionStorage.removeItem("FEEDBACK_SECRET_KEY");
-    location.reload();
-  });
+async function unlockReport(promptIfMissing = true) {
+  const statusEl = document.getElementById("dataStatus");
 
   if (typeof ENCRYPTED_DATA === "undefined") {
     statusEl.textContent = "Error: feedback_data.encrypted.js not found.";
     return;
   }
 
-  let password = sessionStorage.getItem("FEEDBACK_SECRET_KEY");
+  let password = localStorage.getItem(STORAGE_KEY);
   if (!password) {
+    if (!promptIfMissing) {
+      lockReport("Locked (Click 'Lock / Unlock' to enter key)");
+      return;
+    }
     password = prompt("Paste your key from secret_key.txt to unlock report:");
     if (!password) {
-      statusEl.textContent = "Locked (Click 'Lock / Unlock' to enter key)";
+      lockReport("Locked (Click 'Lock / Unlock' to enter key)");
       return;
     }
   }
@@ -62,29 +79,46 @@ async function init() {
   try {
     statusEl.textContent = "Decrypting...";
     RAW_DATA = await decryptPayload(ENCRYPTED_DATA, password.trim());
-    sessionStorage.setItem("FEEDBACK_SECRET_KEY", password.trim());
+    localStorage.setItem(STORAGE_KEY, password.trim());
+    isUnlocked = true;
   } catch (err) {
-    sessionStorage.removeItem("FEEDBACK_SECRET_KEY");
-    statusEl.textContent = "Decryption failed: Invalid key.";
-    alert("Wrong key! Click 'Lock / Unlock' and paste the exact key from secret_key.txt.");
+    localStorage.removeItem(STORAGE_KEY);
+    lockReport("Decryption failed: Invalid key.");
+    if (promptIfMissing) {
+      alert("Wrong key! Click 'Lock / Unlock' and paste the exact key from secret_key.txt.");
+    }
     return;
   }
 
   statusEl.textContent = `Unlocked ${RAW_DATA.length.toLocaleString()} total records`;
 
-  // Populate Subject and Author dropdowns
-  const subjects = [...new Set(RAW_DATA.map(r => r.subject).filter(Boolean))].sort();
-  const authors = [...new Set(RAW_DATA.map(r => r.author).filter(Boolean))].sort();
-
+  // Populate Subject and Author dropdowns (clear old options first)
   const subSel = document.getElementById("filterSubject");
+  subSel.innerHTML = '<option value="">All Subjects</option>';
+  const subjects = [...new Set(RAW_DATA.map(r => r.subject).filter(Boolean))].sort();
   subjects.forEach(s => subSel.add(new Option(s, s)));
 
   const authSel = document.getElementById("filterAuthor");
+  authSel.innerHTML = '<option value="">All Authors</option>';
+  const authors = [...new Set(RAW_DATA.map(r => r.author).filter(Boolean))].sort();
   authors.forEach(a => authSel.add(new Option(a, a)));
 
-  // Attach filter & sort listeners
+  applyFilters();
+}
+
+async function init() {
+  document.getElementById("btnLock").addEventListener("click", () => {
+    if (isUnlocked) {
+      lockReport();
+    } else {
+      unlockReport(true);
+    }
+  });
+
+  // Attach filter & sort listeners once
   ["filterSubject", "filterAuthor", "filterStart", "filterEnd", "filterMinScore", "filterMaxScore", "filterKeyword", "sortBy"]
     .forEach(id => document.getElementById(id).addEventListener("input", () => {
+      if (!isUnlocked) return;
       currentPage = 1;
       applyFilters();
     }));
@@ -97,7 +131,8 @@ async function init() {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab, btn));
   });
 
-  applyFilters();
+  // Automatically try unlocking with saved key in localStorage (without prompting on initial load)
+  await unlockReport(false);
 }
 
 function applyFilters() {
@@ -162,23 +197,53 @@ function escapeHtml(str) {
 }
 
 function renderRecords() {
-  const tbody = document.getElementById("recordsBody");
+  const container = document.getElementById("recordsBody");
   const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
   currentPage = Math.min(currentPage, totalPages);
   const start = (currentPage - 1) * PAGE_SIZE;
   const slice = filteredData.slice(start, start + PAGE_SIZE);
 
-  tbody.innerHTML = slice.map(r => `
-    <tr>
-      <td><code>#${r.record_id}</code><br><small>${escapeHtml(r.chat_id)}</small></td>
-      <td style="white-space:nowrap">${escapeHtml((r.timestamp || "").replace("T", " "))}</td>
-      <td><strong>${escapeHtml(r.subject)}</strong></td>
-      <td>${escapeHtml(r.author)}<br><small>${escapeHtml(r.user_id)}</small></td>
-      <td>${scoreBadge(r.score)}</td>
-      <td><blockquote>${escapeHtml(r.message)}</blockquote></td>
-      <td class="eval-text">${escapeHtml(r.evaluation)}</td>
-    </tr>
-  `).join("");
+  if (slice.length === 0) {
+    container.innerHTML = `<div class="feedback-card"><div class="card-eval-text">No matching feedback records found.</div></div>`;
+  } else {
+    container.innerHTML = slice.map(r => `
+      <div class="feedback-card">
+        <div class="card-header">
+          <div class="card-meta-group">
+            <div class="meta-item">
+              <span class="card-label">ID / Chat</span>
+              <div class="meta-value"><code>#${r.record_id}</code><br><small>${escapeHtml(r.chat_id)}</small></div>
+            </div>
+            <div class="meta-item">
+              <span class="card-label">Timestamp</span>
+              <div class="meta-value">${escapeHtml((r.timestamp || "").replace("T", " "))}</div>
+            </div>
+            <div class="meta-item">
+              <span class="card-label">Subject</span>
+              <div class="meta-value"><strong>${escapeHtml(r.subject)}</strong></div>
+            </div>
+            <div class="meta-item">
+              <span class="card-label">Author</span>
+              <div class="meta-value">${escapeHtml(r.author)}<br><small>${escapeHtml(r.user_id)}</small></div>
+            </div>
+          </div>
+          <div class="card-score">
+            ${scoreBadge(r.score)}
+          </div>
+        </div>
+
+        <div class="card-section">
+          <span class="card-label">Message</span>
+          <blockquote>${escapeHtml(r.message)}</blockquote>
+        </div>
+
+        <div class="card-section">
+          <span class="card-label">Evaluation</span>
+          <div class="card-eval-text">${escapeHtml(r.evaluation)}</div>
+        </div>
+      </div>
+    `).join("");
+  }
 
   document.getElementById("pageInfo").textContent = `Page ${currentPage} of ${totalPages} (${filteredData.length} records)`;
   document.getElementById("prevPage").disabled = currentPage <= 1;
