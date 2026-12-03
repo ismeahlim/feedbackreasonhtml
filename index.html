@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback Analytics & Report Viewer</title>
+  <link rel="stylesheet" href="index.css" />
+  <style>
+    body { max-width: 1280px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .status-tag { font-size: 0.5em; font-weight: 500; color: #555555; }
+    .btn-lock { font-size: 0.45em; padding: 5px 10px; }
+    .filter-bar { background-color: #fcf7f7; border: 1px solid #e8d5d5; border-left: 3px solid #C8102E; border-radius: 3px; padding: 14px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-group label { font-size: 0.85em; font-weight: 600; color: #8a0b20; }
+    input, select, button { padding: 6px 10px; border: 1px solid #e8d5d5; border-radius: 3px; font-family: inherit; font-size: 0.9em; background-color: #ffffff; color: #1a1a1a; }
+    button { cursor: pointer; font-weight: 600; color: #8a0b20; background-color: #f9f0f0; }
+    button:hover:not(:disabled) { background-color: #fdecea; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-reset { align-self: end; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background-color: #fcf7f7; border: 1px solid #e8d5d5; border-left: 3px solid #C8102E; padding: 10px 14px; border-radius: 3px; }
+    .stat-card .label { font-size: 0.85em; color: #555555; font-weight: 600; }
+    .stat-card .value { font-size: 1.5em; font-weight: 700; color: #C8102E; margin-top: 2px; }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid #e0e0e0; padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn.active { background-color: #C8102E; color: #ffffff; border-color: #C8102E; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .table-wrap { overflow-x: auto; }
+    td blockquote { margin: 0; white-space: pre-wrap; max-width: 480px; }
+    .eval-text { max-width: 340px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-weight: 700; font-size: 0.85em; color: #ffffff; }
+    .score-high { background-color: #2e7d32; }
+    .score-mid { background-color: #c67c00; }
+    .score-low { background-color: #C8102E; }
+    .score-na { background-color: #666666; }
+    .bar-bg { background-color: #f9f0f0; border: 1px solid #e8d5d5; height: 10px; border-radius: 3px; width: 130px; overflow: hidden; display: inline-block; vertical-align: middle; }
+    .bar-fill { background-color: #C8102E; height: 100%; }
+    .pagination { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background-color: #fcf7f7; border: 1px solid #e8d5d5; border-radius: 3px; margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+
+  <h1 class="header-row">
+    <span>Feedback Analytics &amp; Log Report</span>
+    <span class="header-actions">
+      <span id="dataStatus" class="status-tag">Locked</span>
+      <button id="btnLock" class="btn-lock" title="Clear session key and lock report">Lock / Unlock</button>
+    </span>
+  </h1>
+
+  <!-- Filter Controls -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>Subject (Name)</label>
+      <select id="filterSubject"><option value="">All Subjects</option></select>
+    </div>
+    <div class="filter-group">
+      <label>Author (User)</label>
+      <select id="filterAuthor"><option value="">All Authors</option></select>
+    </div>
+    <div class="filter-group">
+      <label>Start Date</label>
+      <input type="date" id="filterStart" />
+    </div>
+    <div class="filter-group">
+      <label>End Date</label>
+      <input type="date" id="filterEnd" />
+    </div>
+    <div class="filter-group">
+      <label>Min Score</label>
+      <input type="number" id="filterMinScore" min="0" max="10" step="1" placeholder="e.g. 1" />
+    </div>
+    <div class="filter-group">
+      <label>Max Score</label>
+      <input type="number" id="filterMaxScore" min="0" max="10" step="1" placeholder="e.g. 10" />
+    </div>
+    <div class="filter-group">
+      <label>Keyword Search</label>
+      <input type="text" id="filterKeyword" placeholder="Search message/eval..." />
+    </div>
+    <div class="filter-group">
+      <label>Sort Records By</label>
+      <select id="sortBy">
+        <option value="id_asc">Record ID (Oldest First)</option>
+        <option value="id_desc">Record ID (Newest First)</option>
+        <option value="score_desc">Score (High &rarr; Low)</option>
+        <option value="score_asc">Score (Low &rarr; High)</option>
+        <option value="chat_id">Chat ID</option>
+      </select>
+    </div>
+    <button id="btnReset" class="btn-reset">Reset Filters</button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="label">Matching Records</div><div class="value" id="statCount">0</div></div>
+    <div class="stat-card"><div class="label">Average Score</div><div class="value" id="statAvg">-</div></div>
+    <div class="stat-card"><div class="label">Unique Subjects</div><div class="value" id="statSubjects">0</div></div>
+    <div class="stat-card"><div class="label">Unique Authors</div><div class="value" id="statAuthors">0</div></div>
+  </div>
+
+  <!-- Report Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="records">All Records</button>
+    <button class="tab-btn" data-tab="byName">By Name Report</button>
+    <button class="tab-btn" data-tab="byMonth">By Month Report</button>
+    <button class="tab-btn" data-tab="trend">Subject Trend Report</button>
+  </div>
+
+  <div id="tab-records" class="panel active">
+    <h2>Filtered Feedback Logs</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID / Chat</th>
+            <th>Timestamp</th>
+            <th>Subject</th>
+            <th>Author</th>
+            <th>Score</th>
+            <th>Message</th>
+            <th>Evaluation</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span id="pageInfo">Page 1</span>
+      <div>
+        <button id="prevPage">&larr; Previous</button>
+        <button id="nextPage">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-byName" class="panel">
+    <h2>Performance Summary by Name</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Total Records</th>
+            <th>Average Score</th>
+            <th>Visual Rating</th>
+            <th>Date Range</th>
+          </tr>
+        </thead>
+        <tbody id="byNameBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-byMonth" class="panel">
+    <h2>Monthly Activity &amp; Sentiment</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Month (YYYY-MM)</th>
+            <th>Total Records</th>
+            <th>Average Score</th>
+            <th>Visual Rating</th>
+          </tr>
+        </thead>
+        <tbody id="byMonthBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-trend" class="panel">
+    <h2>Subject Trend Over Time</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Month</th>
+            <th>Records</th>
+            <th>Avg Score</th>
+            <th>Trend Bar</th>
+          </tr>
+        </thead>
+        <tbody id="trendBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Load encrypted JS payload first, then decryption & report logic -->
+  <script src="feedback_data.encrypted.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>
