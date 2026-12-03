@@ -148,10 +148,19 @@ blockquote p {
 
 /* Tables */
 table:not(.frontmatter) {
+	display: block;
 	width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
 	border-collapse: collapse;
 	margin: 12px 0 20px 0;
 	font-size: 0.9em;
+}
+
+table:not(.frontmatter) thead,
+table:not(.frontmatter) tbody,
+table:not(.frontmatter) tr {
+	width: 100%;
 }
 
 table:not(.frontmatter) thead tr {
@@ -164,6 +173,7 @@ table:not(.frontmatter) thead th {
 	text-align: left;
 	font-weight: 600;
 	border-bottom: none;
+	white-space: nowrap;
 }
 
 table:not(.frontmatter) tbody tr:nth-child(even) {
@@ -179,6 +189,22 @@ table:not(.frontmatter) tbody td {
 	border-top: none;
 	border-bottom: 1px solid #e8d5d5;
 	vertical-align: top;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 600px) {
+	body {
+		padding: 16px;
+	}
+
+	table:not(.frontmatter) {
+		font-size: 0.85em;
+	}
+
+	table:not(.frontmatter) thead th,
+	table:not(.frontmatter) tbody td {
+		padding: 6px 8px;
+	}
 }
 
 /* Inline code (single backtick ` ) */
