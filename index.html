@@ -65,6 +65,8 @@
     <div class="stat-card"><div class="label">Average Score</div><div class="value" id="statAvg">-</div></div>
     <div class="stat-card"><div class="label">Unique Subjects</div><div class="value" id="statSubjects">0</div></div>
     <div class="stat-card"><div class="label">Unique Authors</div><div class="value" id="statAuthors">0</div></div>
+    <div class="stat-card"><div class="label">Baseline Avg (C)</div><div class="value" id="statBaselineC">-</div></div>
+    <div class="stat-card"><div class="label">Min Count (m)</div><div class="value" id="statMinM">0</div></div>
   </div>
 
   <!-- Report Navigation Tabs -->
@@ -89,56 +91,45 @@
     </div>
   </div>
 
+  <!-- TAB 2: By Name Report -->
   <div id="tab-byName" class="panel">
     <h2>Performance Summary by Name</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Subject</th>
-            <th>Total Records</th>
-            <th>Average Score</th>
-            <th>Visual Rating</th>
-            <th>Date Range</th>
-          </tr>
-        </thead>
-        <tbody id="byNameBody"></tbody>
-      </table>
+    <div class="summary-list summary-list--name">
+      <div class="summary-header summary-row">
+        <div>Subject</div>
+        <div>Total Records</div>
+        <div>Average Score</div>
+        <div>Visual Rating</div>
+        <div>Date Range</div>
+      </div>
+      <div id="byNameBody"></div>
     </div>
   </div>
 
   <div id="tab-byMonth" class="panel">
     <h2>Monthly Activity &amp; Sentiment</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Month (YYYY-MM)</th>
-            <th>Total Records</th>
-            <th>Average Score</th>
-            <th>Visual Rating</th>
-          </tr>
-        </thead>
-        <tbody id="byMonthBody"></tbody>
-      </table>
+    <div class="summary-list summary-list--month">
+      <div class="summary-header summary-row">
+        <div>Month (YYYY-MM)</div>
+        <div>Total Records</div>
+        <div>Average Score</div>
+        <div>Visual Rating</div>
+      </div>
+      <div id="byMonthBody"></div>
     </div>
   </div>
 
   <div id="tab-trend" class="panel">
     <h2>Subject Trend Over Time</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Subject</th>
-            <th>Month</th>
-            <th>Records</th>
-            <th>Avg Score</th>
-            <th>Trend Bar</th>
-          </tr>
-        </thead>
-        <tbody id="trendBody"></tbody>
-      </table>
+    <div class="summary-list summary-list--trend">
+      <div class="summary-header summary-row">
+        <div>Subject</div>
+        <div>Month</div>
+        <div>Records</div>
+        <div>Avg Score</div>
+        <div>Trend Bar</div>
+      </div>
+      <div id="trendBody"></div>
     </div>
   </div>
 

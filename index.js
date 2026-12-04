@@ -2,6 +2,8 @@ let RAW_DATA = [];
 let filteredData = [];
 let currentPage = 1;
 let isUnlocked = false;
+let GLOBAL_C = 0;
+let GLOBAL_M = 0;
 const PAGE_SIZE = 50;
 const STORAGE_KEY = "FEEDBACK_SECRET_KEY";
 
@@ -43,6 +45,8 @@ function lockReport(statusText = "Locked (Click 'Lock / Unlock' to open)") {
   isUnlocked = false;
   RAW_DATA = [];
   filteredData = [];
+  GLOBAL_C = 0;
+  GLOBAL_M = 0;
   document.getElementById("recordsBody").innerHTML = "";
   document.getElementById("byNameBody").innerHTML = "";
   document.getElementById("byMonthBody").innerHTML = "";
@@ -51,6 +55,8 @@ function lockReport(statusText = "Locked (Click 'Lock / Unlock' to open)") {
   document.getElementById("statAvg").textContent = "-";
   document.getElementById("statSubjects").textContent = "0";
   document.getElementById("statAuthors").textContent = "0";
+  document.getElementById("statBaselineC").textContent = "-";
+  document.getElementById("statMinM").textContent = "0";
   document.getElementById("pageInfo").textContent = "Page 1";
   document.getElementById("dataStatus").textContent = statusText;
 }
@@ -90,6 +96,20 @@ async function unlockReport(promptIfMissing = true) {
     return;
   }
 
+  // Calculate and cache global baseline C and minimum count m once from full dataset
+  const scoredRecords = RAW_DATA.filter(r => typeof r.score === "number");
+  const uniqueSubjectCount = new Set(RAW_DATA.map(r => r.subject).filter(Boolean)).size;
+
+  GLOBAL_C = scoredRecords.length
+    ? scoredRecords.reduce((acc, r) => acc + r.score, 0) / scoredRecords.length
+    : 0;
+  GLOBAL_M = uniqueSubjectCount
+    ? Math.max(1, Math.round(scoredRecords.length / uniqueSubjectCount))
+    : 1;
+
+  document.getElementById("statBaselineC").textContent = scoredRecords.length ? GLOBAL_C.toFixed(2) : "-";
+  document.getElementById("statMinM").textContent = GLOBAL_M.toLocaleString();
+
   statusEl.textContent = `Unlocked ${RAW_DATA.length.toLocaleString()} total records`;
 
   // Populate Subject and Author dropdowns (clear old options first)
@@ -113,6 +133,18 @@ async function init() {
     } else {
       unlockReport(true);
     }
+  });
+
+  document.getElementById("byNameBody").addEventListener("click", (e) => {
+    const link = e.target.closest(".subject-link");
+    if (!link) return;
+    e.preventDefault();
+    document.getElementById("filterSubject").value = link.dataset.subject;
+    currentPage = 1;
+    applyFilters();
+    const recordsTabBtn = document.querySelector('.tab-btn[data-tab="records"]');
+    switchTab("records", recordsTabBtn);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   // Attach filter & sort listeners once
@@ -263,20 +295,49 @@ function renderByName() {
   });
 
   const rows = Object.entries(groups).map(([sub, g]) => {
-    const avg = g.valid ? (g.sum / g.valid) : 0;
+    const rawAvg = g.valid ? (g.sum / g.valid) : 0;
+    const weightedAvg = g.valid
+      ? (g.sum + (GLOBAL_M * GLOBAL_C)) / (g.valid + GLOBAL_M)
+      : 0;
     g.dates.sort();
     const range = g.dates.length ? `${g.dates[0]} to ${g.dates[g.dates.length - 1]}` : "-";
-    return { sub, count: g.count, avg, valid: g.valid, range };
+    return { sub, count: g.count, avg: weightedAvg, rawAvg, valid: g.valid, range };
   }).sort((a, b) => b.avg - a.avg);
 
-  document.getElementById("byNameBody").innerHTML = rows.map(r => `
-    <tr>
-      <td><strong>${escapeHtml(r.sub)}</strong></td>
-      <td>${r.count}</td>
-      <td><strong>${r.valid ? r.avg.toFixed(2) : "N/A"}</strong></td>
-      <td><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, r.avg * 10)}%"></div></div></td>
-      <td>${r.range}</td>
-    </tr>
+  const container = document.getElementById("byNameBody");
+  if (rows.length === 0) {
+    container.innerHTML = `<div class="summary-card"><div class="summary-value">No matching records found.</div></div>`;
+    return;
+  }
+
+  container.innerHTML = rows.map(r => `
+    <div class="summary-card summary-row">
+      <div class="summary-item">
+        <span class="card-label">Subject</span>
+        <div class="summary-value">
+          <a href="#" class="subject-link" data-subject="${escapeHtml(r.sub)}"><strong>${escapeHtml(r.sub)}</strong></a>
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="card-label">Total Records</span>
+        <div class="summary-value">${r.count}</div>
+      </div>
+      <div class="summary-item">
+        <span class="card-label">Average Score</span>
+        <div class="summary-value">
+          <strong>${r.valid ? r.avg.toFixed(2) : "N/A"}</strong>
+          ${r.valid ? `<br><small>(Raw: ${r.rawAvg.toFixed(2)})</small>` : ""}
+        </div>
+      </div>
+      <div class="summary-item">
+        <span class="card-label">Visual Rating</span>
+        <div class="summary-value"><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, r.avg * 10)}%"></div></div></div>
+      </div>
+      <div class="summary-item">
+        <span class="card-label">Date Range</span>
+        <div class="summary-value">${r.range}</div>
+      </div>
+    </div>
   `).join("");
 }
 
@@ -293,15 +354,33 @@ function renderByMonth() {
   });
 
   const rows = Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0]));
-  document.getElementById("byMonthBody").innerHTML = rows.map(([m, g]) => {
+  const container = document.getElementById("byMonthBody");
+  if (rows.length === 0) {
+    container.innerHTML = `<div class="summary-card"><div class="summary-value">No matching records found.</div></div>`;
+    return;
+  }
+
+  container.innerHTML = rows.map(([m, g]) => {
     const avg = g.valid ? (g.sum / g.valid) : 0;
     return `
-      <tr>
-        <td><strong>${escapeHtml(m)}</strong></td>
-        <td>${g.count}</td>
-        <td><strong>${g.valid ? avg.toFixed(2) : "N/A"}</strong></td>
-        <td><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, avg * 10)}%"></div></div></td>
-      </tr>
+      <div class="summary-card summary-row">
+        <div class="summary-item">
+          <span class="card-label">Month (YYYY-MM)</span>
+          <div class="summary-value"><strong>${escapeHtml(m)}</strong></div>
+        </div>
+        <div class="summary-item">
+          <span class="card-label">Total Records</span>
+          <div class="summary-value">${g.count}</div>
+        </div>
+        <div class="summary-item">
+          <span class="card-label">Average Score</span>
+          <div class="summary-value"><strong>${g.valid ? avg.toFixed(2) : "N/A"}</strong></div>
+        </div>
+        <div class="summary-item">
+          <span class="card-label">Visual Rating</span>
+          <div class="summary-value"><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, avg * 10)}%"></div></div></div>
+        </div>
+      </div>
     `;
   }).join("");
 }
@@ -320,16 +399,43 @@ function renderTrend() {
   });
 
   const rows = Object.values(groups).sort((a, b) => a.sub.localeCompare(b.sub) || a.m.localeCompare(b.m));
-  document.getElementById("trendBody").innerHTML = rows.map(g => {
-    const avg = g.valid ? (g.sum / g.valid) : 0;
+  const container = document.getElementById("trendBody");
+  if (rows.length === 0) {
+    container.innerHTML = `<div class="summary-card"><div class="summary-value">No matching records found.</div></div>`;
+    return;
+  }
+
+  container.innerHTML = rows.map(g => {
+    const rawAvg = g.valid ? (g.sum / g.valid) : 0;
+    const weightedAvg = g.valid
+      ? (g.sum + (GLOBAL_M * GLOBAL_C)) / (g.valid + GLOBAL_M)
+      : 0;
     return `
-      <tr>
-        <td><strong>${escapeHtml(g.sub)}</strong></td>
-        <td>${escapeHtml(g.m)}</td>
-        <td>${g.count}</td>
-        <td><strong>${g.valid ? avg.toFixed(2) : "N/A"}</strong></td>
-        <td><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, avg * 10)}%"></div></div></td>
-      </tr>
+      <div class="summary-card summary-row">
+        <div class="summary-item">
+          <span class="card-label">Subject</span>
+          <div class="summary-value"><strong>${escapeHtml(g.sub)}</strong></div>
+        </div>
+        <div class="summary-item">
+          <span class="card-label">Month</span>
+          <div class="summary-value">${escapeHtml(g.m)}</div>
+        </div>
+        <div class="summary-item">
+          <span class="card-label">Records</span>
+          <div class="summary-value">${g.count}</div>
+        </div>
+        <div class="summary-item">
+          <span class="card-label">Avg Score</span>
+          <div class="summary-value">
+            <strong>${g.valid ? weightedAvg.toFixed(2) : "N/A"}</strong>
+            ${g.valid ? `<br><small>(Raw: ${rawAvg.toFixed(2)})</small>` : ""}
+          </div>
+        </div>
+        <div class="summary-item">
+          <span class="card-label">Trend Bar</span>
+          <div class="summary-value"><div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, weightedAvg * 10)}%"></div></div></div>
+        </div>
+      </div>
     `;
   }).join("");
 }
